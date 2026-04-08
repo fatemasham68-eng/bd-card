@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Love Birthday Card 💖</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: linear-gradient(to right, #ff6a88, #ff99ac);
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .card {
+            display: none;
+            height: 100vh;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            color: white;
+            font-size: 28px;
+        }
+
+        .active {
+            display: flex;
+        }
+
+        .cake-img {
+            width: 200px;
+            animation: float 2s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-20px); }
+        }
+
+        .heart {
+            font-size: 40px;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.2); }
+        }
+
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 18px;
+            background: white;
+            color: #ff4d6d;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<audio autoplay loop>
+    <source src="birthday.mp3" type="audio/mpeg">
+</audio>
+
+<div id="card1" class="card active">
+    <div class="heart">❤️</div>
+    <div id="text1"></div>
+</div>
+
+<div id="card2" class="card">
+    <img src="https://cdn.pixabay.com/photo/2016/03/05/19/02/cake-1239423_1280.png" class="cake-img">
+    <div id="text2"></div>
+</div>
+
+<div id="card3" class="card">
+    <h1>💖 Happy Birthday My Bestu 💖</h1>
+    <button onclick="shareWhatsApp()">Share on WhatsApp 📱</button>
+</div>
+
+<canvas id="confetti"></canvas>
+<canvas id="fireworks"></canvas>
+
+<script>
+let messages = [
+    "Hey My bacha ❤️",
+    "You make my life beautiful 💕"
+];
+
+let speed = 50;
+
+function typeEffect(element, text, callback) {
+    let index = 0;
+    let interval = setInterval(() => {
+        element.innerHTML += text.charAt(index);
+        index++;
+        if (index >= text.length) {
+            clearInterval(interval);
+            setTimeout(callback, 1000);
+        }
+    }, speed);
+}
+
+function showCards() {
+    typeEffect(document.getElementById("text1"), messages[0], () => {
+        document.getElementById("card1").classList.remove("active");
+        document.getElementById("card2").classList.add("active");
+
+        typeEffect(document.getElementById("text2"), messages[1], () => {
+            document.getElementById("card2").classList.remove("active");
+            document.getElementById("card3").classList.add("active");
+            startConfetti();
+            startFireworks();
+        });
+    });
+}
+
+setTimeout(showCards, 500);
+
+// 🎇 CONFETTI
+let canvas = document.getElementById("confetti");
+let ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let pieces = Array.from({length:100}, () => ({
+    x: Math.random()*canvas.width,
+    y: Math.random()*canvas.height,
+    size: Math.random()*5+2,
+    speed: Math.random()*3+1
+}));
+
+function startConfetti() {
+    function update() {
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        pieces.forEach(p=>{
+            p.y += p.speed;
+            if(p.y > canvas.height) p.y = 0;
+            ctx.fillStyle = "white";
+            ctx.fillRect(p.x,p.y,p.size,p.size);
+        });
+        requestAnimationFrame(update);
+    }
+    update();
+}
+
+// 🎆 FIREWORKS
+let fwCanvas = document.getElementById("fireworks");
+let fwCtx = fwCanvas.getContext("2d");
+fwCanvas.width = window.innerWidth;
+fwCanvas.height = window.innerHeight;
+
+function startFireworks() {
+    setInterval(()=>{
+        let x = Math.random()*fwCanvas.width;
+        let y = Math.random()*fwCanvas.height/2;
+
+        for(let i=0;i<30;i++){
+            let angle = Math.random()*2*Math.PI;
+            let speed = Math.random()*3;
+
+            let dx = Math.cos(angle)*speed;
+            let dy = Math.sin(angle)*speed;
+
+            let px = x;
+            let py = y;
+
+            let interval = setInterval(()=>{
+                fwCtx.fillStyle = "yellow";
+                fwCtx.fillRect(px,py,3,3);
+                px += dx;
+                py += dy;
+            },30);
+
+            setTimeout(()=>clearInterval(interval),500);
+        }
+    },800);
+}
+
+// 📱 WhatsApp Share
+function shareWhatsApp() {
+    let text = "💖 देखो ये special birthday card 🎉";
+    let url = window.location.href;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text + " " + url)}`);
+}
+</script>
+
+</body>
+</html>
